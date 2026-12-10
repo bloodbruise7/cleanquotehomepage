@@ -1,22 +1,35 @@
 ---
 import Logo from "./Logo.astro";
-import { LOGIN_URL, TRIAL_URL } from "../site";
+import Icon from "./Icon.astro";
+import { HELP_URL, LOGIN_URL, TRIAL_URL } from "../site";
 interface Props {
   home?: boolean;
 }
 const { home = false } = Astro.props;
 const prefix = home ? "" : "/";
+const navItems: { href: string; label: string; external?: boolean }[] = [
+  { href: `${prefix}#how-it-works`, label: "How it works" },
+  { href: `${prefix}#features`, label: "Features" },
+  { href: `${prefix}#pricing`, label: "Pricing" },
+  { href: HELP_URL, label: "Help", external: true },
+];
 ---
 
 <header class="site-header">
   <nav class="site-nav" aria-label="Primary">
-    <a href="/" aria-label="CleanQuote home">
+    <a class="site-logo" href="/" aria-label="CleanQuote home">
       <Logo class="text-2xl" />
     </a>
     <div class="nav-sections">
-      <a href={`${prefix}#how-it-works`}>How it works</a>
-      <a href={`${prefix}#features`}>Features</a>
-      <a href={`${prefix}#pricing`}>Pricing</a>
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          target={item.external ? "_blank" : undefined}
+          rel={item.external ? "noopener noreferrer" : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
     </div>
     <div class="nav-actions">
       <a class="login-link" href={LOGIN_URL}>
@@ -25,9 +38,69 @@ const prefix = home ? "" : "/";
       <a class="nav-trial" href={TRIAL_URL}>
         Free Trial
       </a>
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        <span class="icon-open"><Icon name="Menu" class="w-5 h-5" /></span>
+        <span class="icon-close"><Icon name="X" class="w-5 h-5" /></span>
+      </button>
+    </div>
+  </nav>
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" hidden>
+    <div class="mobile-nav-links">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          target={item.external ? "_blank" : undefined}
+          rel={item.external ? "noopener noreferrer" : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
     </div>
   </nav>
 </header>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
+  const panel = document.getElementById("mobile-nav");
+  if (toggle && panel) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      panel.hidden = !open;
+    };
+    toggle.addEventListener("click", () => {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+    panel.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setOpen(false));
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !panel.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (
+        !panel.hidden &&
+        event.target instanceof Node &&
+        !toggle.contains(event.target) &&
+        !panel.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    });
+    const desktopQuery = window.matchMedia("(min-width: 851px)");
+    desktopQuery.addEventListener("change", (event) => {
+      if (event.matches) setOpen(false);
+    });
+  }
+</script>
 <style>
   .site-header {
     position: sticky;
@@ -47,6 +120,9 @@ const prefix = home ? "" : "/";
     gap: 20px;
     padding: 12px 28px;
   }
+  .site-logo {
+    flex-shrink: 0;
+  }
   .nav-sections,
   .nav-actions {
     display: flex;
@@ -54,6 +130,9 @@ const prefix = home ? "" : "/";
     gap: 30px;
     font-size: 13px;
     font-weight: 600;
+  }
+  .nav-sections a {
+    white-space: nowrap;
   }
   .nav-actions {
     gap: 22px;
@@ -73,9 +152,76 @@ const prefix = home ? "" : "/";
     text-decoration: underline;
     text-underline-offset: 5px;
   }
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid #d5dfe9;
+    background: white;
+    color: #003366;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .menu-toggle:hover {
+    background: #f2f5f9;
+    border-color: #003366;
+  }
+  .menu-toggle .icon-open {
+    display: inline-flex;
+  }
+  .menu-toggle .icon-close {
+    display: none;
+  }
+  .menu-toggle[aria-expanded="true"] .icon-open {
+    display: none;
+  }
+  .menu-toggle[aria-expanded="true"] .icon-close {
+    display: inline-flex;
+  }
+  .mobile-nav {
+    display: none;
+  }
   @media (max-width: 850px) {
     .nav-sections {
       display: none;
+    }
+    .menu-toggle {
+      display: inline-flex;
+    }
+    .mobile-nav:not([hidden]) {
+      display: block;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      max-height: calc(100vh - 100%);
+      overflow-y: auto;
+      border-top: 1px solid #e6eaf1;
+      border-bottom: 1px solid #e6eaf1;
+      background: #ffffff;
+      box-shadow: 0 14px 28px rgba(15, 29, 54, 0.08);
+    }
+    .mobile-nav-links {
+      max-width: 1240px;
+      margin: auto;
+      padding: 10px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #16233a;
+    }
+    .mobile-nav-links a {
+      padding: 11px 10px;
+      border-radius: 10px;
+    }
+    .mobile-nav-links a:hover {
+      background: #f2f5f9;
+      color: #003366;
     }
   }
   @media (max-width: 500px) {
@@ -92,7 +238,7 @@ const prefix = home ? "" : "/";
     }
     .login-link,
     .nav-trial {
-      padding: 11px 18px;
+      padding: 11px 16px;
       border: 1px solid #003366;
       border-radius: 999px;
       white-space: nowrap;
@@ -104,14 +250,52 @@ const prefix = home ? "" : "/";
       background: #f2f5f9;
       text-decoration: none;
     }
+    .mobile-nav-links {
+      padding: 8px 8px 14px;
+    }
   }
-  @media (max-width: 350px) {
+  @media (max-width: 420px) {
     .site-nav {
       padding: 12px 14px;
+      gap: 8px;
+    }
+    .site-nav :global(.text-2xl) {
+      font-size: 18px;
+    }
+    .nav-actions {
+      gap: 6px;
+      font-size: 12px;
     }
     .login-link,
     .nav-trial {
-      padding: 10px 14px;
+      padding: 10px 12px;
+    }
+    .menu-toggle {
+      width: 38px;
+      height: 38px;
+    }
+    .mobile-nav-links {
+      padding: 8px 4px 14px;
+    }
+  }
+  @media (max-width: 350px) {
+    .site-nav {
+      padding: 12px 10px;
+      gap: 6px;
+    }
+    .site-nav :global(.text-2xl) {
+      font-size: 16px;
+    }
+    .login-link,
+    .nav-trial {
+      padding: 9px 10px;
+    }
+    .menu-toggle {
+      width: 36px;
+      height: 36px;
+    }
+    .mobile-nav-links {
+      padding: 8px 0 14px;
     }
   }
 </style>

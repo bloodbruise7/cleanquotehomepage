@@ -1,15 +1,21 @@
 ---
 import Logo from "./Logo.astro";
-import { LOGIN_URL, TRIAL_URL } from "../site";
+import { HELP_URL, LOGIN_URL, TRIAL_URL } from "../site";
 
 interface Props {
   home?: boolean;
 }
 
+interface FooterLink {
+  href: string;
+  label: string;
+  external?: boolean;
+}
+
 const { home = false } = Astro.props;
 const prefix = home ? "" : "/";
 
-const columns = [
+const columns: { heading: string; links: FooterLink[] }[] = [
   {
     heading: "Product",
     links: [
@@ -23,6 +29,7 @@ const columns = [
     links: [
       { href: TRIAL_URL, label: "Start free trial" },
       { href: LOGIN_URL, label: "Log in" },
+      { href: HELP_URL, label: "Help", external: true },
     ],
   },
   {
@@ -58,6 +65,8 @@ const columns = [
             <li>
               <a
                 href={l.href}
+                target={l.external ? "_blank" : undefined}
+                rel={l.external ? "noopener noreferrer" : undefined}
                 class="text-ink-body hover:text-navy transition-colors duration-150"
               >
                 {l.label}

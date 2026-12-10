@@ -1,5 +1,6 @@
 export const LOGIN_URL = "https://app.thecleanquote.com";
 export const TRIAL_URL = "https://app.thecleanquote.com/Signup";
+export const HELP_URL = "https://documentation.thecleanquote.com";
 export const SITE_URL = "https://thecleanquote.com";
 
 // Shared class tokens for the CleanQuote marketing site (mirrors the design system: pill buttons, flat cards, eyebrows).
